@@ -1,0 +1,22 @@
+name: Publish Bloxio files
+on: push
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download site files
+        run: |
+          curl -sSL -o index.html "https://drive.usercontent.google.com/download?id=1iCbXbijDt9rN2qeHpbX-Jztxtk9X9F-y&export=download&confirm=t"
+          curl -sSL -o small.json "https://drive.usercontent.google.com/download?id=1tMn6V0VwGDscrS5IlCNHjBfUXzMEFtTI&export=download&confirm=t"
+          python3 -c "import json,base64,os;b=json.load(open('small.json'));[ (os.makedirs(os.path.dirname(p) or '.',exist_ok=True), open(p,'wb').write(base64.b64decode(v))) for p,v in b.items()]"
+          rm small.json .github/workflows/publish.yml
+          ls -la . media
+          test $(wc -c < index.html) -gt 6000000
+      - name: Commit
+        run: |
+          git add -A
+          git -c user.name=publisher -c user.email=publisher@localhost commit -m "Publish Bloxio 1.7 web app and admin dashboard"
+          git push
