@@ -1,0 +1,64 @@
+{
+  "name": "bloxio",
+  "productName": "Bloxio",
+  "version": "2.0.0",
+  "description": "Bloxio \u2013 Visual Coding & Robotics Studio, powered by WSRO",
+  "author": "World STEM & Robotics Olympiad (WSRO)",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "in.wsro.bloxio",
+    "productName": "Bloxio",
+    "copyright": "\u00a9 2026 WSRO \u2013 MIT licence",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/arduino-cli.exe",
+        "to": "arduino-cli.exe"
+      },
+      {
+        "from": "docs",
+        "to": "docs"
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bloxio",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "Bloxio-Setup-${version}.exe",
+      "license": "LICENSE.txt"
+    },
+    "afterPack": "./afterPack.js",
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0",
+    "resedit": "^3.1.0"
+  }
+}
