@@ -1,0 +1,70 @@
+name: Bloxio 2.0 release
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release bundle
+        run: |
+          set -e
+          mkdir -p /tmp/parts && cd /tmp/parts
+          for id in 1L0Nwg61OU4BDuLTJnydjR17EVAjAkKj- 1_2b__FM4BABErT6I4cfHK8PlC19NwKa1 1ntieEXegNR8YaSnVOmVsLVpf0tgdS2wm 1moKW2x2-ruklM_KGw5jvRI-Fs1yEVE_6 1Rb1V6HrFmetczMlryWifClSRyJHpRreF 1v4Gar_zFYutoJ4h0Jj1UcciKZGVb1u1c; do
+            curl -sSL --fail -o "$id.bin" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
+            ls -la "$id.bin"
+          done
+          cat 1L0Nwg61OU4BDuLTJnydjR17EVAjAkKj-.bin 1_2b__FM4BABErT6I4cfHK8PlC19NwKa1.bin 1ntieEXegNR8YaSnVOmVsLVpf0tgdS2wm.bin 1moKW2x2-ruklM_KGw5jvRI-Fs1yEVE_6.bin 1Rb1V6HrFmetczMlryWifClSRyJHpRreF.bin 1v4Gar_zFYutoJ4h0Jj1UcciKZGVb1u1c.bin > /tmp/rel.tgz
+          echo "856954f8d6f62cd0ac5f509c4e416c300f972f9c3941b212df71706de1bf2329  /tmp/rel.tgz" | sha256sum -c -
+          mkdir -p /tmp/rel && tar xzf /tmp/rel.tgz -C /tmp/rel
+      - name: Update website files
+        run: |
+          set -e
+          cp /tmp/rel/site/index.html /tmp/rel/site/download.html ./
+          mkdir -p docs download desk
+          cp /tmp/rel/site/docs/*.pdf docs/
+          cp /tmp/rel/site/download/*.apk download/
+          cp -r /tmp/rel/desk/. desk/
+          git add -A index.html download.html docs download desk
+          git -c user.name=publisher -c user.email=publisher@localhost commit -m "Bloxio 2.0 – web app, Android app, manuals, desktop source" || echo "nothing to commit"
+          git push
+  windows:
+    needs: publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare desktop app
+        shell: bash
+        run: |
+          set -e
+          cd desk
+          mkdir -p app resources docs
+          cp ../index.html app/index.html
+          cp -r ../media app/media
+          cp ../docs/*.pdf docs/
+          curl -sSL --fail -o cli.zip https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Windows_64bit.zip
+          unzip -o cli.zip arduino-cli.exe -d resources
+          ls -la app resources docs
+      - name: Build installer
+        shell: bash
+        run: |
+          cd desk
+          npm ci
+          npx electron-builder --win nsis --x64 --publish never
+          ls -la release
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v2.0.0 --yes --cleanup-tag || true
+          gh release create v2.0.0 desk/release/Bloxio-Setup-2.0.0.exe download/Bloxio-2.0.apk --title "Bloxio 2.0" --notes "Bloxio 2.0 – Visual Coding & Robotics Studio (powered by WSRO). One-click Upload to robot, resizable panels, Explorer Line Follower & Obstacle Avoider build guides. Web app: https://wsroindia.github.io/bloxio/ · Downloads: https://wsroindia.github.io/bloxio/download.html"
