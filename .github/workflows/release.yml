@@ -52,7 +52,8 @@ jobs:
           cp -r ../media app/media
           cp ../docs/*.pdf docs/
           curl -sSL --fail -o cli.zip https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Windows_64bit.zip
-          unzip -o cli.zip arduino-cli.exe -d resources
+          powershell -NoProfile -Command "Expand-Archive -Path cli.zip -DestinationPath clitmp -Force"
+          cp clitmp/arduino-cli.exe resources/arduino-cli.exe
           ls -la app resources docs
       - name: Build installer
         shell: bash
