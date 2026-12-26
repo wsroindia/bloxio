@@ -1,4 +1,4 @@
-name: Bloxio 2.0 release
+name: Bloxio release
 on:
   workflow_dispatch:
   push:
@@ -14,23 +14,22 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parts && cd /tmp/parts
-          for id in 1L0Nwg61OU4BDuLTJnydjR17EVAjAkKj- 1_2b__FM4BABErT6I4cfHK8PlC19NwKa1 1ntieEXegNR8YaSnVOmVsLVpf0tgdS2wm 1moKW2x2-ruklM_KGw5jvRI-Fs1yEVE_6 1Rb1V6HrFmetczMlryWifClSRyJHpRreF 1v4Gar_zFYutoJ4h0Jj1UcciKZGVb1u1c; do
+          for id in 1ZeGmlvUTxztFqVcIlAjIECkTDx5Uhc4b 1Ds_fO8ALFbMzNOnhy7q_Quf_IwhALbm6 1GTAKSRrJwna7N2yl53aC8O9607qk4npo; do
             curl -sSL --fail -o "$id.bin" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
             ls -la "$id.bin"
           done
-          cat 1L0Nwg61OU4BDuLTJnydjR17EVAjAkKj-.bin 1_2b__FM4BABErT6I4cfHK8PlC19NwKa1.bin 1ntieEXegNR8YaSnVOmVsLVpf0tgdS2wm.bin 1moKW2x2-ruklM_KGw5jvRI-Fs1yEVE_6.bin 1Rb1V6HrFmetczMlryWifClSRyJHpRreF.bin 1v4Gar_zFYutoJ4h0Jj1UcciKZGVb1u1c.bin > /tmp/rel.tgz
-          echo "856954f8d6f62cd0ac5f509c4e416c300f972f9c3941b212df71706de1bf2329  /tmp/rel.tgz" | sha256sum -c -
+          cat 1ZeGmlvUTxztFqVcIlAjIECkTDx5Uhc4b.bin 1Ds_fO8ALFbMzNOnhy7q_Quf_IwhALbm6.bin 1GTAKSRrJwna7N2yl53aC8O9607qk4npo.bin > /tmp/rel.tgz
+          echo "681f73da5961292e13f4a179dec7874a5ff592d69a1d224b5f97621557731d6e  /tmp/rel.tgz" | sha256sum -c -
           mkdir -p /tmp/rel && tar xzf /tmp/rel.tgz -C /tmp/rel
       - name: Update website files
         run: |
           set -e
           cp /tmp/rel/site/index.html /tmp/rel/site/download.html ./
           mkdir -p docs download desk
-          cp /tmp/rel/site/docs/*.pdf docs/
-          cp /tmp/rel/site/download/*.apk download/
+          rm -f download/*.apk && cp /tmp/rel/site/download/*.apk download/
           cp -r /tmp/rel/desk/. desk/
           git add -A index.html download.html docs download desk
-          git -c user.name=publisher -c user.email=publisher@localhost commit -m "Bloxio 2.0 – web app, Android app, manuals, desktop source" || echo "nothing to commit"
+          git -c user.name=publisher -c user.email=publisher@localhost commit -m "Bloxio 2.1.1 – landscape controller, tilt fix" || echo "nothing to commit"
           git push
   windows:
     needs: publish
@@ -67,5 +66,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v2.0.0 --yes --cleanup-tag || true
-          gh release create v2.0.0 desk/release/Bloxio-Setup-2.0.0.exe download/Bloxio-2.0.apk --title "Bloxio 2.0" --notes "Bloxio 2.0 – Visual Coding & Robotics Studio (powered by WSRO). One-click Upload to robot, resizable panels, Explorer Line Follower & Obstacle Avoider build guides. Web app: https://wsroindia.github.io/bloxio/ · Downloads: https://wsroindia.github.io/bloxio/download.html"
+          gh release create v2.1.1 desk/release/Bloxio-Setup-2.1.1.exe download/Bloxio-2.1.1.apk --title "Bloxio 2.1.1" --notes "Bloxio 2.1.1 – Controller is landscape-only, fits phone screens, tilt follows screen direction. Bloxio 2.1 – new LOOMI-style Bloxio Controller (Classic, Joystick, Buttons, Tilt), All-in-One Explorer program (RC, Blink, Obstacle avoider, Obstacle follower, Line follower). Earlier: Bloxio 2.0 – Visual Coding & Robotics Studio (powered by WSRO). One-click Upload to robot, resizable panels, Explorer Line Follower & Obstacle Avoider build guides. Web app: https://wsroindia.github.io/bloxio/ · Downloads: https://wsroindia.github.io/bloxio/download.html"
